@@ -1,0 +1,77 @@
+# ==============================================================
+# Configuración del recolector de datos vía WebSocket
+# ==============================================================
+
+# --- Logging ---
+logging:
+  level: INFO           # DEBUG | INFO | WARNING | ERROR
+  file: logs/app.log    # Comentar/borrar para loguear solo a consola
+
+# --- Almacenamiento ---
+storage:
+  type: csv             # Por ahora solo 'csv'. Puedes agregar parquet/sqlite.
+  output_dir: data      # Carpeta donde se escriben los archivos
+  rotation: hourly       # daily | hourly (rota el archivo por fecha)
+  flush_every: 1        # Flush a disco cada N registros (1 = inmediato)
+
+# --- Fuentes de datos ---
+# Cada fuente produce su propio archivo. El `name` se usa como prefijo
+# del archivo de salida, así que usa nombres únicos y descriptivos.
+#
+# Para agregar un nuevo tipo (ej: oro, petróleo):
+#   1) Crea una clase en src/collectors/ que herede de BaseCollector
+#   2) Regístrala en src/collectors/registry.py
+#   3) Agrega una entrada aquí con su `type`
+sources:
+
+  # --- Binance: BTC/USDT trades (tick-level, timestamp en ms nativo) ---
+  - name: btcusdt_trades
+    type: binance
+    enabled: true
+    params:
+      symbol: BTCUSDT
+      stream: trade       # trade | bookTicker | ticker | kline_1m | kline_1s
+
+  # --- Binance: ETH/USDT trades ---
+  - name: ethusdt_trades
+    type: binance
+    enabled: true
+    params:
+      symbol: ETHUSDT
+      stream: trade
+
+  # --- Binance: BTC/USDT mejor bid/ask (muy alta frecuencia) ---
+  - name: btcusdt_bookticker
+    type: binance
+    enabled: false
+    params:
+      symbol: BTCUSDT
+      stream: bookTicker
+
+  # --- Binance: velas de 1 segundo ---
+  - name: btcusdt_kline_1s
+    type: binance
+    enabled: false
+    params:
+      symbol: BTCUSDT
+      stream: kline_1s
+
+  # ----------------------------------------------------------------
+  # EJEMPLOS DE EXTENSIÓN (deshabilitados; requieren implementar el
+  # colector correspondiente en src/collectors/ y registrarlo)
+  # ----------------------------------------------------------------
+  #
+  # - name: xauusd_gold
+  #   type: oanda          # requiere crear OandaCollector
+  #   enabled: false
+  #   params:
+  #     instrument: XAU_USD
+  #     api_token: ${OANDA_TOKEN}
+  #
+  # - name: wti_oil
+  #   type: twelvedata     # requiere crear TwelveDataCollector
+  #   enabled: false
+  #   params:
+  #     symbol: WTI/USD
+  #     api_key: ${TWELVEDATA_API_KEY}
+
